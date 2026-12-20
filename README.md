@@ -19,5 +19,5 @@ N_FILES=$(find "$INPUT_DIR" -type f -name "*bold.nii.gz" | wc -l)
 
 mkdir -p logs
 
-sbatch --array=0-$((N_FILES - 1))%200 remove_initial_volumes.sh
+sbatch --array=0-$((N_FILES - 1))%1000 remove_initial_volumes.sh
 ```
