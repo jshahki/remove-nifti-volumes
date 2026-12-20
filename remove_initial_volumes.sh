@@ -59,20 +59,6 @@ echo "Processing: $INPUT_FILE"
 # Run MATLAB
 # --------------------------------------------------
 
-matlab -nodisplay -nosplash -nodesktop -r "
-    try
-        addpath('$REPO_DIR/scripts');
-
-        remove_initial_volumes( ...
-            '$INPUT_FILE', ...
-            $N_REMOVE);
-
-        exit(0);
-
-    catch ME
-        disp(getReport(ME, 'extended'));
-        exit(1);
-    end
-"
+matlab -nodisplay -nosplash -nodesktop -r "try; addpath('$REPO_DIR/scripts'); remove_initial_volumes('$INPUT_FILE', $N_REMOVE); exit(0); catch ME; disp(getReport(ME, 'extended')); exit(1); end"
 
 echo "Finished processing: $INPUT_FILE"
