@@ -1,4 +1,3 @@
-
 function remove_initial_volumes(input_file, output_file, num_volumes_to_remove)
 % Remove the first X volumes from a 4D NIfTI file.
 %
