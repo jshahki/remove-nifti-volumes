@@ -7,7 +7,7 @@ mkdir -p "$SCRATCH_DIR"
 
 cd "$SCRATCH_DIR"
 
-git clone -b https://github.com/jshahki/remove-nifti-volumes.git
+git clone https://github.com/jshahki/remove-nifti-volumes.git
 
 cd /scratch/st-toddwood-1/$USER/remove-nifti-volumes
 ```
