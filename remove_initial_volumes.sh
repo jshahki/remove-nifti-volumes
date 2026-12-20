@@ -1,5 +1,4 @@
-
-#!/bin/bash
+#!/bin/sh
 #SBATCH --job-name=remove_volumes
 #SBATCH --account=st-toddwood-1
 #SBATCH --nodes=1
