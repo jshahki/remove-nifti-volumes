@@ -2,9 +2,9 @@
 #SBATCH --job-name=remove_volumes
 #SBATCH --account=st-toddwood-1
 #SBATCH --nodes=1
-#SBATCH --time=02:00:00
+#SBATCH --time=05:00:00
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=16G
+#SBATCH --mem=32G
 #SBATCH --output=logs/remove_volumes_%A_%a.out
 #SBATCH --error=logs/remove_volumes_%A_%a.err
 
@@ -25,11 +25,7 @@ mkdir -p logs
 REPO_DIR="/scratch/st-toddwood-1/$USER/remove-nifti-volumes"
 
 INPUT_DIR="$REPO_DIR/data"
-OUTPUT_DIR="$REPO_DIR/derivatives"
 
-MATLAB_SCRIPT="$REPO_DIR/scripts/remove_initial_volumes.m"
-
-# Number of initial volumes to remove
 N_REMOVE=4
 
 # --------------------------------------------------
@@ -43,7 +39,7 @@ mapfile -d '' FILES < <(
 N_FILES=${#FILES[@]}
 
 if [ "$N_FILES" -eq 0 ]; then
-    echo "No *bold.nii.gz files found in $INPUT_DIR"
+    echo "No *bold.nii.gz files found."
     exit 1
 fi
 
@@ -55,22 +51,9 @@ echo "Found $N_FILES files."
 
 FILE_INDEX=$SLURM_ARRAY_TASK_ID
 
-if [ "$FILE_INDEX" -ge "$N_FILES" ]; then
-    echo "Invalid array index: $FILE_INDEX"
-    exit 1
-fi
-
 INPUT_FILE="${FILES[$FILE_INDEX]}"
 
-# Preserve directory structure in output
-RELATIVE_PATH="${INPUT_FILE#$INPUT_DIR/}"
-OUTPUT_FILE="$OUTPUT_DIR/$RELATIVE_PATH"
-
-mkdir -p "$(dirname "$OUTPUT_FILE")"
-
-echo "Input: $INPUT_FILE"
-echo "Output: $OUTPUT_FILE"
-echo "Removing first $N_REMOVE volumes."
+echo "Processing: $INPUT_FILE"
 
 # --------------------------------------------------
 # Run MATLAB
@@ -82,7 +65,6 @@ matlab -nodisplay -nosplash -nodesktop -r "
 
         remove_initial_volumes( ...
             '$INPUT_FILE', ...
-            '$OUTPUT_FILE', ...
             $N_REMOVE);
 
         exit(0);
