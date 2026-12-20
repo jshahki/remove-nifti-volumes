@@ -1,16 +1,12 @@
-function remove_initial_volumes(input_file, output_file, num_volumes_to_remove)
-% Remove the first X volumes from a 4D NIfTI file.
-%
-% Usage:
-%   remove_initial_volumes(input_file, output_file, X)
+function remove_initial_volumes(input_file, num_volumes_to_remove)
+% Remove the first X volumes and overwrite the original NIfTI file.
 
     fprintf('Processing: %s\n', input_file);
 
-    % Read NIfTI data
+    % Read original NIfTI
     nii = niftiinfo(input_file);
     data = niftiread(nii);
 
-    % Check dimensionality
     if ndims(data) ~= 4
         error('Expected a 4D NIfTI file: %s', input_file);
     end
@@ -19,23 +15,25 @@ function remove_initial_volumes(input_file, output_file, num_volumes_to_remove)
 
     if num_volumes_to_remove < 0 || ...
             num_volumes_to_remove >= n_volumes
-        error('Invalid number of volumes to remove (%d). File has %d volumes.', ...
-            num_volumes_to_remove, n_volumes);
+        error('Invalid number of volumes to remove.');
     end
 
-    % Remove the first X volumes
+    % Remove initial volumes
     data = data(:, :, :, num_volumes_to_remove+1:end);
 
-    % Update NIfTI metadata
+    % Update metadata
     nii.ImageSize = size(data);
 
-    % Update 4D volume dimension in metadata
-    nii.PixelDimensions(4) = nii.PixelDimensions(4);
+    % Temporary output in the same directory
+    temp_file = [input_file(1:end-7), '_temp.nii.gz'];
 
-    % Write output
-    niftiwrite(data, output_file, nii, 'Compressed', true);
+    % Write temporary file
+    niftiwrite(data, temp_file, nii, 'Compressed', true);
 
-    fprintf('Completed: %s\n', output_file);
+    % Replace original file only after successful writing
+    movefile(temp_file, input_file, 'f');
+
+    fprintf('Overwritten: %s\n', input_file);
     fprintf('Removed %d volumes. Remaining: %d\n', ...
         num_volumes_to_remove, size(data, 4));
 
